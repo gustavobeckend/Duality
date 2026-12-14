@@ -1,1 +1,7 @@
-# Duality
+# Duality — integração Kiana
+Copie esta pasta para `src/duality` no projeto Kiana. Instale `npm install express`.
+Configure DUALITY_URL (HTTPS público), DUALITY_CLIENT_SECRET (segredo OAuth2 da aplicação Kiana), DUALITY_PORT (8787). Registre a URL HTTPS `/api/callback` no portal Discord. Use túnel HTTPS para localhost:8787.
+No evento ready da Kiana: `require('./duality/server').start(client, require('./embed-manager'))`.
+No handler do editor, depois de escolher o canal, gere o botão link com `require('./duality/server').link(i,s.channel)`; use estilo 5 e URL retornada. O link exige login do mesmo usuário e administrador atual.
+Modelos e publicações usam data/embed-manager.json. Para botões de navegação ou privados, salve primeiro o modelo de destino e informe seu nome exato. Para cargos, informe o ID. A execução depende do handler kea: existente na Kiana. A edição/exclusão é restrita ao canal da sessão. Upload da imagem principal fica em src/duality/uploads, servido publicamente por URL aleatória; mantenha backups e limite de disco. Não exponha o segredo OAuth2 no frontend.
+Validação realizada: sintaxe JavaScript do servidor e frontend. Não testado com credenciais reais. Ainda requer instalação, configuração, hospedagem e teste integrado. O editor publica embeds tradicionais; não implementa Components V2. Evite alterações simultâneas pelo editor antigo e web: o armazenamento JSON legado não possui transações compartilhadas.
