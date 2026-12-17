@@ -1,0 +1,10 @@
+'use strict';
+module.exports=function(app,guard,{store,bombs,announceActivation}){
+if(!bombs)return;
+const read=g=>{const c=store.get(g.id);return {enabled:c.enabled,channelIds:c.channelIds,immuneRoles:c.immuneRoles,bombs:c.bombs}};
+app.get('/api/bombs',guard(async(req,res)=>{const g=req.ctx.guild;await Promise.all([g.channels.fetch(),g.roles.fetch()]);res.json({config:read(g),channels:g.channels.cache.filter(c=>[0,5].includes(c.type)).map(c=>({id:c.id,name:c.name})),roles:g.roles.cache.filter(r=>r.id!==g.id).map(r=>({id:r.id,name:r.name}))})}));
+app.post('/api/bombs',guard(async(req,res)=>{const g=req.ctx.guild,b=req.body;let c=store.get(g.id),next;
+if(b.action==='settings'){await Promise.all([g.channels.fetch(),g.roles.fetch()]);c=store.get(g.id);const valid=(a,check)=>Array.isArray(a)&&a.length<=25&&new Set(a).size===a.length&&a.every(x=>typeof x==='string'&&check(x));if(typeof b.enabled!=='boolean'||!valid(b.channelIds,id=>[0,5].includes(g.channels.cache.get(id)?.type))||!valid(b.immuneRoles,id=>id!==g.id&&g.roles.cache.has(id))||b.enabled&&!b.channelIds.length)throw Error('Configuração inválida. Selecione canais para ativar.');next={...c,enabled:b.enabled,channelIds:b.channelIds,immuneRoles:b.immuneRoles};}
+else if(b.action==='save'||b.action==='delete'){if(b.id!==null&&typeof b.id!=='string')throw Error('ID inválido');const old=c.bombs.find(x=>x.id===b.id);if(b.id&&(!old||old.minutes!==b.previousMinutes||old.units!==b.previousUnits))throw Error('Bomba alterada ou excluída. Atualize a lista.');if(b.action==='delete'){if(!old)throw Error('Bomba inexistente');next={...c,bombs:c.bombs.filter(x=>x.id!==b.id)}}else{if(typeof b.minutes!=='string'||typeof b.chance!=='string')throw Error('Dados inválidos');const bomb=bombs.validateBomb(b.minutes,b.chance,c.bombs,b.id||undefined);next={...c,bombs:old?c.bombs.map(x=>x.id===old.id?bomb:x):[...c.bombs,bomb]}}}
+else throw Error('Operação inválida');store.set(g.id,next);if(b.action==='settings'&&announceActivation)await announceActivation(g,c,next,store);res.json(read(g))}));
+};
